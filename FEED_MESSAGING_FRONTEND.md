@@ -47,6 +47,7 @@ real database by the frontend work.
 ```powershell
 python manage.py check
 python manage.py test users feed messaging --settings=config.test_settings
+node --test testing/chat_connection.test.cjs
 ```
 
 Tests use a disposable database and in-memory channels for messaging. The
@@ -57,3 +58,23 @@ lost before that confirmation, refresh to inspect history before resending; the
 frontend does not automatically resend a possibly delivered message. Live chat
 history marks existing read messages as Seen, but does not invent live read
 receipts or the other person's online status.
+
+## Connection stability follow-up
+
+The chat client sends an application-level ping every 15 seconds. If its pong
+does not arrive within 10 seconds, it closes the stale socket. Connections retry
+up to five times with increasing delays; the Reconnect button can start another
+attempt. Leaving the page cancels timers. Unsent drafts remain in the composer.
+If a sent message has not been acknowledged, automatic retries stop and the user
+must refresh to check history before resending, avoiding duplicate messages.
+
+The consumer rejects malformed JSON, invalid payload types, binary frames and
+messages over 2000 characters without crashing or saving invalid content.
+Restart Daphne after updating both the consumer and the client script, then
+refresh the browser to load the updated JavaScript.
+
+The automated idle test waits six seconds before checking message delivery;
+the client tests cover keepalives, missing pongs, retry limits, page navigation
+and uncertain delivery. These checks do not replace TC36's manual browser and
+deployment retest. PostgreSQL-only migration tests require a separate database
+verification and are skipped by the isolated SQLite configuration.

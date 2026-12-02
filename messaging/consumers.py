@@ -36,13 +36,33 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 self.channel_name
             )
 
-    async def receive(self, text_data):
-        data = json.loads(text_data)
+    async def receive(self, text_data=None, bytes_data=None):
+        if text_data is None:
+            await self.invalid_message('Chat accepts JSON text messages only.')
+            return
+        try:
+            data = json.loads(text_data)
+        except (json.JSONDecodeError, RecursionError):
+            await self.invalid_message('Invalid chat message.')
+            return
+        if not isinstance(data, dict):
+            await self.invalid_message('Chat messages must be JSON objects.')
+            return
         message_type = data.get('type')
 
-        if message_type == 'chat_message':
-            content = data.get('content', '').strip()
+        if message_type == 'ping':
+            await self.send(text_data=json.dumps({'type': 'pong'}))
+        elif message_type == 'chat_message':
+            content = data.get('content', '')
+            if not isinstance(content, str):
+                await self.invalid_message('Message content must be text.')
+                return
+            content = content.strip()
             if not content:
+                await self.invalid_message('Write a message before sending.')
+                return
+            if len(content) > 2000:
+                await self.invalid_message('Messages must contain at most 2000 characters.')
                 return
 
             message = await self.save_message(content)
@@ -60,6 +80,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
             )
 
         elif message_type == 'typing':
+            if not isinstance(data.get('is_typing', False), bool):
+                await self.invalid_message('Typing status must be true or false.')
+                return
             await self.channel_layer.group_send(
                 self.room_group_name,
                 {
@@ -69,6 +92,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     'is_typing': data.get('is_typing', False),
                 }
             )
+        else:
+            await self.invalid_message('Unknown chat message type.')
+
+    async def invalid_message(self, detail):
+        # Reject a bad frame without crashing the consumer or losing the socket.
+        await self.send(text_data=json.dumps({'type': 'error', 'message': detail}))
 
     async def chat_message(self, event):
         await self.send(text_data=json.dumps({
