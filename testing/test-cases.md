@@ -102,3 +102,27 @@
 | BLOCKED | 0 |
 | N/A | 0 |
 | **Total** | **16** |
+
+### Automated follow-up — 2 December 2026
+
+The tables above retain the original manual outcomes. TC36 has not been changed
+to PASS without a fresh browser retest.
+
+- Reproduced a consumer crash from malformed JSON and added payload validation
+  so rejected frames do not terminate the connection or create messages.
+- Added client keepalives, bounded reconnect attempts and timer cleanup. Drafts
+  are retained; messages with uncertain delivery are not resent automatically.
+- Django isolated suite: **54 discovered, 49 passed, 5 PostgreSQL-only migration
+  tests skipped**, using `python manage.py test --settings=config.test_settings`.
+- Client connection tests: **5 passed**, using
+  `node --test testing/chat_connection.test.cjs` with a controlled transport/clock.
+- The server idle test checks delivery after six seconds of inactivity, exceeding
+  the interval described in TC36. No browser, proxy, Redis or live PostgreSQL
+  stability result is claimed by these automated checks.
+- TC18–TC20 remain N/A: comments, editing and deletion were unavailable in the
+  recorded feed scope. They are separate features, not failed execution tests.
+
+For the manual TC36 retest, restart Daphne, refresh both users' chat pages, leave
+the conversation idle for at least a minute, and send messages both ways. Then
+interrupt and restore connectivity, verify reconnection and draft preservation,
+and check that messages are not duplicated. Record the actual result separately.

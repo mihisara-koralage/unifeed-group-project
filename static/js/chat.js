@@ -16,6 +16,29 @@
   const jump = root.querySelector('[data-new-messages]');
   const token = form.querySelector('[name=csrfmiddlewaretoken]').value;
   let socket, pending = null, typingTimer, incomingTypingTimer, isTyping = false;
+  let retryTimer, heartbeatTimer, pongTimer, retryCount = 0, leaving = false;
+
+  const clearConnectionTimers = () => {
+    clearTimeout(retryTimer);
+    clearTimeout(heartbeatTimer);
+    clearTimeout(pongTimer);
+  };
+  const queueRetry = () => {
+    if (leaving || pending !== null || retryCount >= 5) return;
+    clearTimeout(retryTimer);
+    const delay = Math.min(1000 * (2 ** retryCount++), 10000);
+    retryTimer = setTimeout(connect, delay);
+  };
+  const queueHeartbeat = current => {
+    clearTimeout(heartbeatTimer);
+    heartbeatTimer = setTimeout(() => {
+      if (socket !== current || !connected()) return;
+      try {
+        current.send(JSON.stringify({type:'ping'}));
+        pongTimer = setTimeout(() => current.close(), 10000);
+      } catch { current.close(); }
+    }, 15000);
+  };
 
   const say = message => { feedback.textContent = message; feedback.hidden = !message; };
   const connected = () => socket && socket.readyState === WebSocket.OPEN;
@@ -62,6 +85,7 @@
   }
 
   function connect() {
+    if (leaving) return;
     if (socket && [WebSocket.OPEN, WebSocket.CONNECTING].includes(socket.readyState)) return;
     if (pending !== null) {
       say('A message may have been sent before disconnecting. Refresh to check the conversation before sending again.');
@@ -71,12 +95,31 @@
     status.dataset.state = 'connecting';
     status.textContent = 'Connecting…';
     reconnect.hidden = true;
+    clearConnectionTimers();
     try { socket = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}${root.dataset.wsPath}`); }
-    catch { status.dataset.state = 'offline'; status.textContent = 'Disconnected'; reconnect.hidden = false; return; }
-    socket.addEventListener('open', () => { status.dataset.state = 'connected'; status.textContent = 'Chat connected'; reconnect.hidden = true; isTyping = false; say(''); updateSend(); });
-    socket.addEventListener('message', event => {
+    catch { status.dataset.state = 'offline'; status.textContent = 'Disconnected'; reconnect.hidden = false; queueRetry(); return; }
+    const current = socket;
+    current.addEventListener('open', () => {
+      if (socket !== current || leaving) return;
+      status.dataset.state = 'connected'; status.textContent = 'Chat connected'; reconnect.hidden = true;
+      isTyping = false; say(''); updateSend(); queueHeartbeat(current);
+    });
+    current.addEventListener('message', event => {
+      if (socket !== current || leaving) return;
       let data;
       try { data = JSON.parse(event.data); } catch { return; }
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'pong') {
+        clearTimeout(pongTimer);
+        retryCount = 0;
+        queueHeartbeat(current);
+      }
+      if (data.type === 'error') {
+        pending = null;
+        input.readOnly = false;
+        say(data.message || 'Message was rejected. Your draft is safe.');
+        updateSend();
+      }
       if (data.type === 'chat_message') appendMessage(data);
       if (data.type === 'typing') {
         typing.hidden = !data.is_typing;
@@ -84,7 +127,9 @@
         if (data.is_typing) incomingTypingTimer = setTimeout(() => { typing.hidden = true; }, 4000);
       }
     });
-    socket.addEventListener('close', () => {
+    current.addEventListener('close', () => {
+      if (socket !== current) return;
+      clearConnectionTimers();
       status.dataset.state = 'offline';
       status.textContent = 'Disconnected';
       reconnect.hidden = false;
@@ -93,8 +138,9 @@
       if (pending !== null) say('Connection interrupted. Your draft is safe; refresh to check whether it was delivered before resending.');
       else say('Chat is disconnected. Reconnect to continue. Your draft is safe.');
       updateSend();
+      queueRetry();
     });
-    socket.addEventListener('error', () => { say('Unable to connect to chat. Try reconnecting in a moment.'); });
+    current.addEventListener('error', () => { if (socket === current) say('Unable to connect to chat. Try reconnecting in a moment.'); });
   }
 
   form.addEventListener('submit', event => {
@@ -119,12 +165,19 @@
   });
   input.addEventListener('blur', () => sendTyping(false));
   input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); } });
-  reconnect.addEventListener('click', connect);
+  reconnect.addEventListener('click', () => { retryCount = 0; connect(); });
   jump.addEventListener('click', scrollDown);
   scroll.addEventListener('scroll', () => { if (nearBottom()) jump.hidden = true; });
   empty.hidden = Boolean(history.querySelector('[data-message-id]'));
   scrollDown();
   connect();
-  window.addEventListener('pagehide', () => { sendTyping(false); socket?.close(); });
-  window.addEventListener('pageshow', event => { if (event.persisted) connect(); });
+  window.addEventListener('pagehide', () => {
+    leaving = true;
+    clearConnectionTimers();
+    clearTimeout(typingTimer);
+    clearTimeout(incomingTypingTimer);
+    sendTyping(false); socket?.close();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) { leaving = false; retryCount = 0; connect(); } });
+  window.addEventListener('online', () => { retryCount = 0; connect(); });
 })();

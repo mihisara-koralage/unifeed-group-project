@@ -26,6 +26,7 @@ urlpatterns = [
     path('',       include('feed.urls')),
     path('messages/', include('messaging.urls')),
     path('resources/', include('resources.urls')),
+    path('events/',    include('events.urls')),
 ]
 
 if settings.DEBUG:
