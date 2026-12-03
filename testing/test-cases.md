@@ -126,3 +126,37 @@ For the manual TC36 retest, restart Daphne, refresh both users' chat pages, leav
 the conversation idle for at least a minute, and send messages both ways. Then
 interrupt and restore connectivity, verify reconnection and draft preservation,
 and check that messages are not duplicated. Record the actual result separately.
+
+
+## Module 4 – Study Resources
+
+**Testing Type:** Manual Functional Testing  
+**Testing Role:** Software Tester  
+**Status:** Completed
+
+| Test ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| TC45 | Open Resource Directory | Resource directory should load successfully. | Resource directory loaded successfully. | PASS |
+| TC46 | Submit Resource | Student should be able to submit a valid resource. | Resource was submitted successfully. | PASS |
+| TC47 | Student-only Submission | Only Student accounts should be allowed to submit resources. | Non-student accounts were prevented from submitting resources. | PASS |
+| TC48 | Unverified Student Submission | Unverified students should not be allowed to submit resources. | Submission was not allowed. | PASS |
+| TC49 | Resource Owner Assignment | Submitted resource should be assigned to the logged-in user. | Resource contributor was correctly assigned to user1@gmail.com. | PASS |
+| TC50 | Resource Persistence After Login | Submitted resources should remain available after logout and login. | Previously submitted resource remained available. | PASS |
+| TC51 | Logged-out Resource Access | Logged-out users should not access protected resource pages. | User was redirected to the login page. | PASS |
+| TC52 | Deleted / Unavailable Resource Access | Accessing a non-existing resource ID should return 404. | Correct 404 response displayed for resource ID 999999. | PASS |
+| TC53 | Resource Search | Search should return matching resources. | Search results displayed correctly. | PASS |
+| TC54 | Category Filtering | Resources should be filtered according to the selected category. | Selected category filtering worked correctly. | PASS |
+| TC55 | Hidden / Unapproved Resource Visibility | Unapproved resources should not be visible to normal students. | Resource disappeared from the directory after approval was disabled. | PASS |
+| TC56 | Resource Ownership Access Control | Users should not be able to edit or delete resources belonging to others. | Edit and delete options were not available for other users' resources. | PASS |
+| TC57 | Resource Form Validation | Empty fields, invalid URLs and very long inputs should be validated. | Invalid inputs were rejected correctly. | PASS |
+
+### Module 4 Testing Summary
+
+- Total Test Cases: 13
+- Passed: 13
+- Failed: 0
+- Blocked: 0
+
+**Overall Result: PASS**
+
+Module 4 – Study Resources manual functional testing completed successfully.
