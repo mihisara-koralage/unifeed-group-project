@@ -1,3 +1,5 @@
+import asyncio
+
 from asgiref.sync import async_to_sync
 from channels.routing import URLRouter
 from channels.testing import WebsocketCommunicator
@@ -106,3 +108,53 @@ class LiveChatContractTests(TransactionTestCase):
                 self.assertFalse((await socket.connect())[0])
                 await socket.disconnect()
         async_to_sync(run)()
+
+    def test_invalid_frames_do_not_disconnect_or_save_messages(self):
+        async def run():
+            socket = self.communicator(self.one)
+            self.assertTrue((await socket.connect())[0])
+            try:
+                for raw in ['{', 'null', '[]', '"text"',
+                            '{"type":"chat_message","content":42}',
+                            '{"type":"typing","is_typing":"false"}']:
+                    await socket.send_to(text_data=raw)
+                    self.assertEqual((await socket.receive_json_from())['type'], 'error')
+                await socket.send_to(bytes_data=b'unsupported')
+                self.assertEqual((await socket.receive_json_from())['type'], 'error')
+                await socket.send_json_to({'type': 'chat_message', 'content': 'x' * 2001})
+                self.assertEqual((await socket.receive_json_from())['type'], 'error')
+                await socket.send_json_to({'type': 'chat_message', 'content': 'Still connected'})
+                self.assertEqual((await socket.receive_json_from())['content'], 'Still connected')
+            finally:
+                if not socket.future.done():
+                    await socket.disconnect()
+        async_to_sync(run)()
+        self.assertEqual(list(Message.objects.values_list('content', flat=True)), ['Still connected'])
+
+    def test_connection_survives_idle_beyond_the_reported_five_seconds(self):
+        async def run():
+            socket = self.communicator(self.one)
+            self.assertTrue((await socket.connect())[0])
+            try:
+                await asyncio.sleep(6)
+                self.assertFalse(socket.future.done(), 'Chat closed while idle')
+                await socket.send_json_to({'type': 'chat_message', 'content': 'After idle'})
+                self.assertEqual((await socket.receive_json_from())['content'], 'After idle')
+            finally:
+                await socket.disconnect()
+        async_to_sync(run)()
+
+    def test_keepalive_does_not_create_or_broadcast_a_message(self):
+        async def run():
+            one, two = self.communicator(self.one), self.communicator(self.two)
+            try:
+                self.assertTrue((await one.connect())[0])
+                self.assertTrue((await two.connect())[0])
+                await one.send_json_to({'type': 'ping'})
+                self.assertEqual(await one.receive_json_from(), {'type': 'pong'})
+                self.assertTrue(await two.receive_nothing(timeout=.1))
+            finally:
+                await one.disconnect()
+                await two.disconnect()
+        async_to_sync(run)()
+        self.assertEqual(Message.objects.count(), 0)
