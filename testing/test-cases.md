@@ -160,3 +160,129 @@ and check that messages are not duplicated. Record the actual result separately.
 **Overall Result: PASS**
 
 Module 4 – Study Resources manual functional testing completed successfully.
+
+# Module 5 – Events Testing
+
+**Module:** Events  
+**Tester:** Akeesha Shaini  
+**Role:** Manual Functional Tester  
+**Status:** Partially Completed
+
+## Test Cases
+
+| Test ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| TC-EVT-001 | Events page loading | Events page should load successfully. | Events page loaded successfully. | PASS |
+| TC-EVT-002 | Event creation form | Authorized organisation account should access the creation form. | Creation form displayed successfully. | PASS |
+| TC-EVT-003 | Event creation | Valid event details should be saved successfully. | Event created successfully and redirected to detail page. | PASS |
+| TC-EVT-004 | Event persistence | Created event should remain stored in the database. | Event record found in database. | PASS |
+| TC-EVT-005 | Event detail page | Selected event details should be displayed. | Event title, description, location and banner displayed. | PASS |
+| TC-EVT-006 | Upcoming events | Upcoming events should appear in the listing. | Created event was not displayed. | FAIL |
+| TC-EVT-007 | Past events | Past events should appear when selecting the past filter. | URL changed but page content remained unchanged. | FAIL |
+| TC-EVT-008 | Event search | Matching events should be displayed. | Search functionality could not be verified successfully. | FAIL |
+| TC-EVT-009 | Event date display | Start and end dates should be displayed correctly. | Date and time were missing on the detail page. | FAIL |
+| TC-EVT-010 | RSVP availability | Student accounts should have access to RSVP functionality. | RSVP unavailable message displayed. | FAIL |
+
+## Pending Test Cases
+
+The following tests require further verification after integration issues are resolved.
+
+- TC-EVT-011 – RSVP cancellation
+- TC-EVT-012 – Duplicate RSVP prevention
+- TC-EVT-013 – Empty field validation
+- TC-EVT-014 – Invalid event date validation
+- TC-EVT-015 – Event description validation
+- TC-EVT-016 – Organizer dashboard
+- TC-EVT-017 – Event ownership
+- TC-EVT-018 – Unauthorized event modification
+- TC-EVT-019 – Event visibility after logout/login
+- TC-EVT-020 – Invalid event ID handling
+- TC-EVT-021 – User role restrictions
+
+**Overall Status:** Partially Completed.
+
+Further testing is required after the identified integration defects are resolved.
+
+# Module 5 – Events Bug Reports
+
+## EVT-BUG-001 – Events Not Displayed in Listing
+
+**Severity:** High
+
+**Description:**  
+Successfully created events are stored in the database but are not displayed on the main Events listing page.
+
+**Expected Result:**  
+Created events should appear in the appropriate event listing.
+
+**Actual Result:**  
+The page displays "Good things are on their way" even though an event exists in the database.
+
+**Status:** Identified – Requires Developer Investigation.
+
+## EVT-BUG-002 – Past Events Filter Not Working
+
+**Severity:** Medium
+
+**Description:**  
+Selecting the Past Events filter changes the URL but does not update the page content.
+
+**Expected Result:**  
+Past events should be displayed.
+
+**Actual Result:**  
+The same empty-state content remains visible.
+
+**Status:** Identified – Requires Developer Investigation.
+
+## EVT-BUG-003 – Event Date and Time Not Displayed
+
+**Severity:** Medium
+
+**Description:**  
+Event start and end dates are not displayed on the event detail page.
+
+**Expected Result:**  
+The event date and time should be displayed correctly.
+
+**Actual Result:**  
+The When section is empty.
+
+**Technical Observation:**  
+The Event model contains `start_date` and `end_date`, while the detail template references `event.date`.
+
+**Status:** Identified – Requires Developer Investigation.
+
+## EVT-BUG-004 – RSVP Functionality Unavailable
+
+**Severity:** High
+
+**Description:**  
+Student accounts cannot access the expected RSVP functionality.
+
+**Expected Result:**  
+Eligible students should be able to RSVP to upcoming events.
+
+**Actual Result:**  
+The detail page displays "RSVP is unavailable for this account."
+
+**Technical Observation:**  
+The detail template expects `can_rsvp`, `is_attending` and `rsvp_count`, but the inspected view does not provide these context values.
+
+**Status:** Identified – Requires Developer Investigation.
+
+## EVT-BUG-005 – Event URL Configuration Requires Verification
+
+**Severity:** High
+
+**Description:**  
+The inspected `events/urls.py` output showed an incorrectly formatted event detail route declaration.
+
+**Expected Result:**  
+Event creation and event detail routes should be separately defined and accessible.
+
+**Actual Result:**  
+The displayed source output requires correction or verification.
+
+**Status:** Requires Developer Verification.
+
