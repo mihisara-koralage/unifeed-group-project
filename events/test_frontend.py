@@ -114,4 +114,5 @@ class EventFrontendTests(TestCase):
     def test_existing_pages_work_before_the_event_backend_is_connected(self):
         response = self.client.get('/resources/')
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, '>Events</a>')
+        self.assertContains(response, '>Events</a>')
+
