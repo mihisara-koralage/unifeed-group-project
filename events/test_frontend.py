@@ -121,3 +121,5 @@ class EventFrontendTests(TestCase):
             self.assertNotContains(response, '>Events</a>')
         else:
             self.assertContains(response, '>Events</a>')
+        self.assertContains(response, '>Events</a>')
+

@@ -135,7 +135,7 @@ DEBUG = os.getenv('DEBUG', 'False') == 'True'
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 INSTALLED_APPS += [
     'rest_framework', 'rest_framework_simplejwt', 'channels',
-    'users', 'feed', 'messaging', 'resources', 'events', 'marketplace',
+    'users', 'feed', 'messaging', 'resources', 'events', 'marketplace', 'dashboard',
 ]
 TEMPLATES[0]['DIRS'] = [BASE_DIR / 'templates']
 DATABASES = {'default': {
