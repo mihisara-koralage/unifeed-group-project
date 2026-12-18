@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.test import TestCase, override_settings
-from django.urls import include, path
+from django.urls import include, path, reverse, NoReverseMatch
 from django.utils import timezone
 
 
@@ -114,5 +114,12 @@ class EventFrontendTests(TestCase):
     def test_existing_pages_work_before_the_event_backend_is_connected(self):
         response = self.client.get('/resources/')
         self.assertEqual(response.status_code, 200)
+                
+        try:
+            reverse('events:list')
+        except NoReverseMatch:
+            self.assertNotContains(response, '>Events</a>')
+        else:
+            self.assertContains(response, '>Events</a>')
         self.assertContains(response, '>Events</a>')
 

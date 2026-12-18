@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ listing.title }}{% endblock %}
+{% block breadcrumb %}Marketplace{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+{% block content %}
+<div class="mp-page">
+  <div class="mp-notice">
+    <strong>Safety reminder:</strong> meet in a public, well-lit campus area, and never share
+    financial details. UniFeed does not guarantee any transaction.
+  </div>
+  {% if not listing.is_active %}
+    <div class="mp-notice mp-notice--sold">This item has been sold.</div>
+  {% endif %}
+
+  <div class="mp-detail">
+    <div class="mp-gallery" data-gallery>
+      {% with images=listing.images.all %}
+        {% if images %}
+          <img class="mp-gallery__main" data-gallery-main src="{{ images.0.image.url }}" alt="{{ listing.title }}">
+          {% if images|length > 1 %}
+          <div class="mp-gallery__thumbs">
+            {% for img in images %}
+              <img class="mp-gallery__thumb {% if forloop.first %}is-active{% endif %}" data-gallery-thumb
+                   data-full="{{ img.image.url }}" src="{{ img.image.url }}" alt="Photo {{ forloop.counter }}">
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% else %}
+          <div class="mp-empty">No photos</div>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div>
+      <h1>{{ listing.title }}</h1>
+      <div class="mp-price">LKR {{ listing.price|floatformat:"2g" }}</div>
+      <div class="mp-tags">
+        <span class="mp-tag">{{ listing.get_category_display }}</span>
+        <span class="mp-tag mp-tag--ghost">{{ listing.get_condition_display }}</span>
+      </div>
+      <p>{{ listing.description|linebreaksbr }}</p>
+
+      <div class="mp-box">
+        <div><strong>Meet at:</strong> {{ listing.location }}</div>
+        {% if listing.is_active %}
+          <div><strong>Contact:</strong> {{ listing.contact_info }}</div>
+        {% endif %}
+      </div>
+      <p class="mp-card__meta">Listed by {{ listing.seller.email }} · {{ listing.created_at|timesince }} ago</p>
+
+      <div class="mp-actions">
+        {% if listing.seller == request.user %}
+          {% if listing.is_active %}
+            <form method="post" action="{% url 'marketplace:sold' listing.id %}" data-confirm="Mark this item as sold?">
+              {% csrf_token %}
+              <button class="mp-btn" type="submit">Mark as sold</button>
+            </form>
+          {% endif %}
+        {% else %}
+          {% if request.user.is_student and listing.is_active %}
+            <a class="mp-btn mp-btn--primary" href="{% url 'messaging:conversation' listing.seller.id %}">Message seller</a>
+          {% endif %}
+          {% if already_reported %}
+            <span class="mp-help">You have already reported this listing.</span>
+          {% else %}
+            <a class="mp-btn mp-btn--danger" href="{% url 'marketplace:report' listing.id %}">Report listing</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <p><a href="{% url 'marketplace:browse' %}">← Back to marketplace</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/marketplace.js' %}"></script>{% endblock %}
