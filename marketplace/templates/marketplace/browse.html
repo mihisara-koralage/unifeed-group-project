@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Marketplace{% endblock %}
+{% block breadcrumb %}Marketplace{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+{% block content %}
+<div class="mp-page">
+  <div class="mp-head">
+    <h1>Campus Marketplace</h1>
+    {% if request.user.is_student %}
+      <a class="mp-btn mp-btn--primary" href="{% url 'marketplace:create' %}">+ Sell something</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="mp-filter">
+    {% if active_cat %}<input type="hidden" name="category" value="{{ active_cat }}">{% endif %}
+    <input type="text" name="search" value="{{ search }}" placeholder="Search listings…">
+    <button class="mp-btn" type="submit">Search</button>
+    {% if search %}<a class="mp-btn" href="{% url 'marketplace:browse' %}{% if active_cat %}?category={{ active_cat }}{% endif %}">Clear</a>{% endif %}
+  </form>
+
+  <nav class="mp-chips" aria-label="Categories">
+    <a class="mp-chip {% if not active_cat %}is-active{% endif %}"
+       href="{% url 'marketplace:browse' %}{% if search %}?search={{ search|urlencode }}{% endif %}">All</a>
+    {% for value, label in categories %}
+      <a class="mp-chip {% if active_cat == value %}is-active{% endif %}"
+         href="?category={{ value }}{% if search %}&search={{ search|urlencode }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if listings %}
+    <div class="mp-grid">
+      {% for listing in listings %}{% include 'marketplace/_card.html' %}{% endfor %}
+    </div>
+  {% else %}
+    <div class="mp-empty">
+      <p>{% if search or active_cat %}No listings match your filters.{% else %}Nothing for sale yet.{% endif %}</p>
+      {% if request.user.is_student %}<a href="{% url 'marketplace:create' %}">Sell the first item</a>{% endif %}
+    </div>
+  {% endif %}
+
+  {% if page_obj.has_other_pages %}
+  <div class="mp-pager">
+    {% if page_obj.has_previous %}<a class="mp-btn" href="?page={{ page_obj.previous_page_number }}{% if active_cat %}&category={{ active_cat }}{% endif %}{% if search %}&search={{ search|urlencode }}{% endif %}">← Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="mp-btn" href="?page={{ page_obj.next_page_number }}{% if active_cat %}&category={{ active_cat }}{% endif %}{% if search %}&search={{ search|urlencode }}{% endif %}">Next →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/marketplace.js' %}"></script>{% endblock %}

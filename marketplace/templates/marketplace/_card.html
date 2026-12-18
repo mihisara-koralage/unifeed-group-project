@@ -1,0 +1,17 @@
+<a class="mp-card" href="{% url 'marketplace:detail' listing.id %}">
+  <div class="mp-card__media">
+    {% if listing.primary_image %}
+      <img src="{{ listing.primary_image.image.url }}" alt="{{ listing.title }}" loading="lazy">
+    {% else %}<span class="mp-card__noimg">No photo</span>{% endif %}
+    {% if not listing.is_active %}<span class="mp-sold">Sold</span>{% endif %}
+  </div>
+  <div class="mp-card__body">
+    <div class="mp-card__price">LKR {{ listing.price|floatformat:"2g" }}</div>
+    <h3 class="mp-card__title">{{ listing.title|truncatechars:50 }}</h3>
+    <div class="mp-tags">
+      <span class="mp-tag">{{ listing.get_category_display }}</span>
+      <span class="mp-tag mp-tag--ghost">{{ listing.get_condition_display }}</span>
+    </div>
+    <p class="mp-card__meta">{{ listing.location }} · {{ listing.created_at|timesince }} ago</p>
+  </div>
+</a>

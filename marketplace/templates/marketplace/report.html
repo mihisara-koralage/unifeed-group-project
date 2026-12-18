@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Report listing{% endblock %}
+{% block breadcrumb %}Report listing{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+{% block content %}
+<div class="mp-page">
+  <form class="mp-form" method="post">
+    {% csrf_token %}
+    <h1>Report listing</h1>
+    <p class="mp-help">Reporting: <strong>{{ listing.title }}</strong></p>
+    {% include 'marketplace/_field.html' with field=form.reason %}
+    {% include 'marketplace/_field.html' with field=form.details %}
+    <button class="mp-btn mp-btn--danger" type="submit">Submit report</button>
+    <a class="mp-btn" href="{% url 'marketplace:detail' listing.id %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

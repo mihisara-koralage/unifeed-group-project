@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Sell an item{% endblock %}
+{% block breadcrumb %}Sell an item{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+{% block content %}
+<div class="mp-page">
+  <h1 style="max-width:640px;margin:0 auto 16px">Sell an item</h1>
+  <form class="mp-form" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<p class="mp-error">{{ e }}</p>{% endfor %}
+
+    {% include 'marketplace/_field.html' with field=form.title %}
+    {% include 'marketplace/_field.html' with field=form.description %}
+    <div class="mp-row">
+      {% include 'marketplace/_field.html' with field=form.price %}
+      {% include 'marketplace/_field.html' with field=form.condition %}
+    </div>
+    {% include 'marketplace/_field.html' with field=form.category %}
+    {% include 'marketplace/_field.html' with field=form.location %}
+    {% include 'marketplace/_field.html' with field=form.contact_info %}
+
+    <p class="mp-help" style="margin-bottom:6px">Photos (up to 3, max 5 MB each). The first is the thumbnail.</p>
+    {% for field in form.visible_fields %}
+      {% if field.name == 'image_1' or field.name == 'image_2' or field.name == 'image_3' %}
+        <div class="mp-field mp-photo">
+          {{ field }}
+          <img class="mp-photo__preview" alt="" hidden>
+          <p class="mp-error" data-photo-msg></p>
+          {% for e in field.errors %}<p class="mp-error">{{ e }}</p>{% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    <button class="mp-btn mp-btn--primary" type="submit" style="width:100%">Post listing</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/marketplace.js' %}"></script>{% endblock %}
