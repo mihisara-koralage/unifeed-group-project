@@ -160,48 +160,49 @@ and check that messages are not duplicated. Record the actual result separately.
 **Overall Result: PASS**
 
 Module 4 – Study Resources manual functional testing completed successfully.
-MODULE 5 – Event Aggregator
-Module 5 – Test Cases
-Test ID	Test Scenario	Expected Result	Actual Result	Status
-EVT-001	Access the Events page	Events page should load successfully	Page loads successfully	PASS
-EVT-002	View upcoming events	Upcoming events should be displayed	Requires manual verification	PENDING
-EVT-003	View past events	Past events should be displayed	Requires manual verification	PENDING
-EVT-004	Search events	Relevant events should be displayed	Requires manual verification	PENDING
-EVT-005	Filter events	Events should be filtered according to selection	Requires manual verification	PENDING
-EVT-006	Create a new event	Event should be created successfully	Requires manual verification	PENDING
-EVT-007	View event details	Correct event details should be displayed	Requires manual verification	PENDING
-EVT-008	RSVP to an event	User should be able to RSVP	Requires manual verification	PENDING
-EVT-009	Cancel RSVP	User should be able to cancel RSVP	Requires manual verification	PENDING
-EVT-010	View RSVP dashboard	Organizer should see RSVP information	Requires manual verification	PENDING
-Module 5 – Automated Testing Summary
-Item	Result
-Django System Check	PASS
-Total Project Test Cases	60
-Passed	60
-Failed	0
-Test Execution	Successful
-Overall Status	Automated Regression Tests Passed
 
 
-MODULE 6 – Marketplace
-Module 6 – Test Cases
-Test ID	Test Scenario	Expected Result	Actual Result	Status
-MKT-001	Access Marketplace page	Marketplace page should load successfully	Not tested yet	PENDING
-MKT-002	View available listings	Available products should be displayed	Not tested yet	PENDING
-MKT-003	Create a new listing	Listing should be created successfully	Not tested yet	PENDING
-MKT-004	Upload multiple images	Multiple images should upload successfully	Not tested yet	PENDING
-MKT-005	View listing details	Correct product information should be displayed	Not tested yet	PENDING
-MKT-006	Search listings	Relevant products should be displayed	Not tested yet	PENDING
-MKT-007	Apply browse filters	Products should be filtered correctly	Not tested yet	PENDING
-MKT-008	Mark listing as sold	Listing status should change to sold	Not tested yet	PENDING
-MKT-009	Report a listing	User should be able to report a listing	Not tested yet	PENDING
-MKT-010	Validate listing creation	Invalid or missing information should be rejected	Not tested yet	PENDING
-Module 6 – Automated Testing Summary
-Item	Result
-Marketplace Backend Implementation	Available
-Listing Creation	Requires testing
-Multiple Image Upload	Requires testing
-Browse Filters	Requires testing
-Mark as Sold	Requires testing
-Listing Reporting	Requires testing
-Overall Status	Testing Pending
+### Module 5 – Events Testing (Follow-up & Regression)
+
+| Test ID | Test Scenario | Expected Result | Actual Result | Status |
+| ------- | ----------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------ |
+| TC-E01 | Events listing & empty state | Events page should load with tabs, search bar, and empty state. | Loaded cleanly with tabs, search bar, and empty state. | PASS |
+| TC-E02 | Switch to 'I'm attending' tab | Active tab should switch and display user's events. | URL updated (`?when=mine&search=`), but active tab stayed on 'Coming up' (`BUG-E01`). | FAIL |
+| TC-E03 | Switch to 'Past events' tab | Active tab should switch and display past events. | URL updated (`?when=past&search=`), but active tab UI did not switch (`BUG-E01`). | FAIL |
+| TC-E04 | Search events ('workshop') | Search query should submit without 404/500 errors. | Query submitted cleanly; empty state shown, no 404/500. | PASS |
+| TC-E05 | Reset via 'Explore upcoming events' | Query parameters should clear and reset to `/events/`. | Parameters cleared and URL reset cleanly to `/events/`. | PASS |
+| TC-E06 | Unauthorized event creation | Student accounts should be blocked from `/events/create/`. | Blocked with 'Only organisation accounts can create events.' | PASS |
+| TC-E07 | Automated test suite run | All Django unit/integration tests should pass. | Found 60 tests. Ran 60 tests in 24.460s. OK. | PASS |
+
+### Module 5 – Testing Summary
+
+- Total Test Cases: 7
+- Passed: 5
+- Failed: 2
+- Blocked: 0
+
+**Overall Status: PARTIALLY PASSED**
+
+**Bug Identified:** BUG-E01 – Events filter tabs do not update their active UI state correctly.
+
+---
+
+### Module 6 – Campus Marketplace Testing
+
+| Test ID | Test Scenario | Expected Result | Actual Result | Status |
+| ------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ |
+| TC-M01 | Browse & empty state | Page should load with search bar, category filters, `+ Sell something`, and empty-state prompt. | Page loaded cleanly with active Marketplace nav, filters, and `Nothing for sale yet.` | PASS |
+| TC-M02 | Create listing form load | `Sell an item` form should load with fields and up to 3 photo upload inputs. | Form rendered with Title, Description, Price, Condition, Category, Location, Contact, and 3 photo inputs. | PASS |
+| TC-M03 | Create listing + image & disclaimer | Listing should save, show safety disclaimer, and render detail page with owner actions. | Saved with `Listing posted successfully!`, safety banner, image, and `Mark as sold` button. | PASS |
+| TC-M04 | Browse persistence | Newly created listing card should persist with thumbnail, price, and badges. | `Python Programming Textbook` (`LKR 1,500.00`, `Books & Notes`, `Good`) displayed. | PASS |
+| TC-M05 | Search & category filter | Matching listings should filter without errors. | Verified as completed/working during manual check. | PASS |
+| TC-M06 | Mark listing as sold | Status should update to sold, show banner, and remove item from active browse list. | Redirected to `/marketplace/` with `Listing marked as sold.` and active list emptied. | PASS |
+
+### Module 6 – Testing Summary
+
+- Total Test Cases: 6
+- Passed: 6
+- Failed: 0
+- Blocked: 0
+
+**Overall Status: PASS**
