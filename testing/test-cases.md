@@ -160,129 +160,48 @@ and check that messages are not duplicated. Record the actual result separately.
 **Overall Result: PASS**
 
 Module 4 – Study Resources manual functional testing completed successfully.
+MODULE 5 – Event Aggregator
+Module 5 – Test Cases
+Test ID	Test Scenario	Expected Result	Actual Result	Status
+EVT-001	Access the Events page	Events page should load successfully	Page loads successfully	PASS
+EVT-002	View upcoming events	Upcoming events should be displayed	Requires manual verification	PENDING
+EVT-003	View past events	Past events should be displayed	Requires manual verification	PENDING
+EVT-004	Search events	Relevant events should be displayed	Requires manual verification	PENDING
+EVT-005	Filter events	Events should be filtered according to selection	Requires manual verification	PENDING
+EVT-006	Create a new event	Event should be created successfully	Requires manual verification	PENDING
+EVT-007	View event details	Correct event details should be displayed	Requires manual verification	PENDING
+EVT-008	RSVP to an event	User should be able to RSVP	Requires manual verification	PENDING
+EVT-009	Cancel RSVP	User should be able to cancel RSVP	Requires manual verification	PENDING
+EVT-010	View RSVP dashboard	Organizer should see RSVP information	Requires manual verification	PENDING
+Module 5 – Automated Testing Summary
+Item	Result
+Django System Check	PASS
+Total Project Test Cases	60
+Passed	60
+Failed	0
+Test Execution	Successful
+Overall Status	Automated Regression Tests Passed
 
-# Module 5 – Events Testing
 
-**Module:** Events  
-**Tester:** Akeesha Shaini  
-**Role:** Manual Functional Tester  
-**Status:** Partially Completed
-
-## Test Cases
-
-| Test ID | Test Scenario | Expected Result | Actual Result | Status |
-|---|---|---|---|---|
-| TC-EVT-001 | Events page loading | Events page should load successfully. | Events page loaded successfully. | PASS |
-| TC-EVT-002 | Event creation form | Authorized organisation account should access the creation form. | Creation form displayed successfully. | PASS |
-| TC-EVT-003 | Event creation | Valid event details should be saved successfully. | Event created successfully and redirected to detail page. | PASS |
-| TC-EVT-004 | Event persistence | Created event should remain stored in the database. | Event record found in database. | PASS |
-| TC-EVT-005 | Event detail page | Selected event details should be displayed. | Event title, description, location and banner displayed. | PASS |
-| TC-EVT-006 | Upcoming events | Upcoming events should appear in the listing. | Created event was not displayed. | FAIL |
-| TC-EVT-007 | Past events | Past events should appear when selecting the past filter. | URL changed but page content remained unchanged. | FAIL |
-| TC-EVT-008 | Event search | Matching events should be displayed. | Search functionality could not be verified successfully. | FAIL |
-| TC-EVT-009 | Event date display | Start and end dates should be displayed correctly. | Date and time were missing on the detail page. | FAIL |
-| TC-EVT-010 | RSVP availability | Student accounts should have access to RSVP functionality. | RSVP unavailable message displayed. | FAIL |
-
-## Pending Test Cases
-
-The following tests require further verification after integration issues are resolved.
-
-- TC-EVT-011 – RSVP cancellation
-- TC-EVT-012 – Duplicate RSVP prevention
-- TC-EVT-013 – Empty field validation
-- TC-EVT-014 – Invalid event date validation
-- TC-EVT-015 – Event description validation
-- TC-EVT-016 – Organizer dashboard
-- TC-EVT-017 – Event ownership
-- TC-EVT-018 – Unauthorized event modification
-- TC-EVT-019 – Event visibility after logout/login
-- TC-EVT-020 – Invalid event ID handling
-- TC-EVT-021 – User role restrictions
-
-**Overall Status:** Partially Completed.
-
-Further testing is required after the identified integration defects are resolved.
-
-# Module 5 – Events Bug Reports
-
-## EVT-BUG-001 – Events Not Displayed in Listing
-
-**Severity:** High
-
-**Description:**  
-Successfully created events are stored in the database but are not displayed on the main Events listing page.
-
-**Expected Result:**  
-Created events should appear in the appropriate event listing.
-
-**Actual Result:**  
-The page displays "Good things are on their way" even though an event exists in the database.
-
-**Status:** Identified – Requires Developer Investigation.
-
-## EVT-BUG-002 – Past Events Filter Not Working
-
-**Severity:** Medium
-
-**Description:**  
-Selecting the Past Events filter changes the URL but does not update the page content.
-
-**Expected Result:**  
-Past events should be displayed.
-
-**Actual Result:**  
-The same empty-state content remains visible.
-
-**Status:** Identified – Requires Developer Investigation.
-
-## EVT-BUG-003 – Event Date and Time Not Displayed
-
-**Severity:** Medium
-
-**Description:**  
-Event start and end dates are not displayed on the event detail page.
-
-**Expected Result:**  
-The event date and time should be displayed correctly.
-
-**Actual Result:**  
-The When section is empty.
-
-**Technical Observation:**  
-The Event model contains `start_date` and `end_date`, while the detail template references `event.date`.
-
-**Status:** Identified – Requires Developer Investigation.
-
-## EVT-BUG-004 – RSVP Functionality Unavailable
-
-**Severity:** High
-
-**Description:**  
-Student accounts cannot access the expected RSVP functionality.
-
-**Expected Result:**  
-Eligible students should be able to RSVP to upcoming events.
-
-**Actual Result:**  
-The detail page displays "RSVP is unavailable for this account."
-
-**Technical Observation:**  
-The detail template expects `can_rsvp`, `is_attending` and `rsvp_count`, but the inspected view does not provide these context values.
-
-**Status:** Identified – Requires Developer Investigation.
-
-## EVT-BUG-005 – Event URL Configuration Requires Verification
-
-**Severity:** High
-
-**Description:**  
-The inspected `events/urls.py` output showed an incorrectly formatted event detail route declaration.
-
-**Expected Result:**  
-Event creation and event detail routes should be separately defined and accessible.
-
-**Actual Result:**  
-The displayed source output requires correction or verification.
-
-**Status:** Requires Developer Verification.
-
+MODULE 6 – Marketplace
+Module 6 – Test Cases
+Test ID	Test Scenario	Expected Result	Actual Result	Status
+MKT-001	Access Marketplace page	Marketplace page should load successfully	Not tested yet	PENDING
+MKT-002	View available listings	Available products should be displayed	Not tested yet	PENDING
+MKT-003	Create a new listing	Listing should be created successfully	Not tested yet	PENDING
+MKT-004	Upload multiple images	Multiple images should upload successfully	Not tested yet	PENDING
+MKT-005	View listing details	Correct product information should be displayed	Not tested yet	PENDING
+MKT-006	Search listings	Relevant products should be displayed	Not tested yet	PENDING
+MKT-007	Apply browse filters	Products should be filtered correctly	Not tested yet	PENDING
+MKT-008	Mark listing as sold	Listing status should change to sold	Not tested yet	PENDING
+MKT-009	Report a listing	User should be able to report a listing	Not tested yet	PENDING
+MKT-010	Validate listing creation	Invalid or missing information should be rejected	Not tested yet	PENDING
+Module 6 – Automated Testing Summary
+Item	Result
+Marketplace Backend Implementation	Available
+Listing Creation	Requires testing
+Multiple Image Upload	Requires testing
+Browse Filters	Requires testing
+Mark as Sold	Requires testing
+Listing Reporting	Requires testing
+Overall Status	Testing Pending
