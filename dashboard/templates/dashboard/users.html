@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Manage users{% endblock %}
+{% block breadcrumb %}Dashboard / Users{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="dash-page">
+  <header class="dash-head"><span class="eyebrow">ADMIN</span><h1>Users</h1></header>
+  {% include 'dashboard/_nav.html' with tab='users' %}
+
+  <form method="get" class="dash-filter" role="search">
+    {% if active_role %}<input type="hidden" name="role" value="{{ active_role }}">{% endif %}
+    <input type="search" name="search" value="{{ search }}" placeholder="Search by email…">
+    <button class="dash-btn" type="submit">Search</button>
+  </form>
+  <nav class="dash-chips" aria-label="Filter by role">
+    <a class="dash-chip {% if not active_role %}is-active{% endif %}" href="?{% if search %}search={{ search|urlencode }}{% endif %}">All</a>
+    {% for value, label in roles %}
+      <a class="dash-chip {% if active_role == value %}is-active{% endif %}" href="?role={{ value }}{% if search %}&search={{ search|urlencode }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if users %}
+  <div class="dash-table-wrap">
+    <table class="dash-table">
+      <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        {% url 'dashboard:user_verify' u.id as verify_url %}
+        {% url 'dashboard:user_toggle' u.id as toggle_url %}
+        <tr>
+          <td>{{ u.email }}</td>
+          <td><span class="dash-badge">{{ u.get_role_display }}</span>
+              {% if u.role == 'page' %}<span class="dash-badge {% if u.is_verified %}dash-badge--ok{% endif %}">{% if u.is_verified %}Verified{% else %}Unverified{% endif %}</span>{% endif %}</td>
+          <td><span class="dash-badge {% if u.is_active %}dash-badge--ok{% else %}dash-badge--off{% endif %}">{% if u.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+          <td>{{ u.date_joined|date:"d M Y" }}</td>
+          <td class="dash-actions">
+            {% if u.role == 'page' and not u.is_verified and verify_url %}
+              <form method="post" action="{{ verify_url }}" class="dash-inline" data-confirm="Verify this account?">{% csrf_token %}<button class="dash-btn dash-btn--primary" type="submit">Verify</button></form>
+            {% endif %}
+            {% if u.id != request.user.id and toggle_url %}
+              <form method="post" action="{{ toggle_url }}" class="dash-inline" data-confirm="{% if u.is_active %}Deactivate{% else %}Activate{% endif %} this account?">{% csrf_token %}<button class="dash-btn dash-btn--danger" type="submit">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="dash-empty">No users match your filters.</p>{% endif %}
+
+  {% if page_obj.has_other_pages %}
+  <div class="dash-pager">
+    {% if page_obj.has_previous %}<a class="dash-btn" href="?page={{ page_obj.previous_page_number }}{% if active_role %}&role={{ active_role }}{% endif %}{% if search %}&search={{ search|urlencode }}{% endif %}">← Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="dash-btn" href="?page={{ page_obj.next_page_number }}{% if active_role %}&role={{ active_role }}{% endif %}{% if search %}&search={{ search|urlencode }}{% endif %}">Next →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

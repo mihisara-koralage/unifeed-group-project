@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="dash-page">
+  <header class="dash-head"><span class="eyebrow">ADMIN</span><h1>Campus dashboard</h1></header>
+  {% include 'dashboard/_nav.html' with tab='overview' %}
+
+  <section class="dash-stats" aria-label="Platform totals">
+    {% include 'dashboard/_stat.html' with label='Users' value=stats.users %}
+    {% include 'dashboard/_stat.html' with label='Students' value=stats.students %}
+    {% include 'dashboard/_stat.html' with label='Page accounts' value=stats.pages %}
+    {% include 'dashboard/_stat.html' with label='Posts' value=stats.posts %}
+    {% include 'dashboard/_stat.html' with label='Events' value=stats.events %}
+    {% include 'dashboard/_stat.html' with label='Listings' value=stats.listings %}
+    {% include 'dashboard/_stat.html' with label='Resources' value=stats.resources %}
+    {% include 'dashboard/_stat.html' with label='Open reports' value=stats.open_reports warn=stats.open_reports %}
+  </section>
+
+  <section class="dash-section">
+    <h2>Page accounts waiting for approval</h2>
+    {% for p in pending_pages %}
+      {% url 'dashboard:user_verify' p.id as verify_url %}
+      <div class="dash-row">
+        <span>{{ p.email }}</span>
+        {% if verify_url %}
+        <form method="post" action="{{ verify_url }}" class="dash-inline" data-confirm="Verify this account?">
+          {% csrf_token %}<button class="dash-btn dash-btn--primary" type="submit">Verify</button>
+        </form>
+        {% endif %}
+      </div>
+    {% empty %}<p class="dash-empty">No accounts waiting.</p>{% endfor %}
+  </section>
+
+  <section class="dash-section">
+    <h2>Latest reports</h2>
+    {% for r in recent_reports %}
+      <div class="dash-row">
+        <span>{{ r.listing.title|truncatechars:50 }} · {{ r.get_reason_display }}</span>
+        <small class="dash-meta">{{ r.created_at|timesince }} ago</small>
+      </div>
+    {% empty %}<p class="dash-empty">No reports.</p>{% endfor %}
+    {% url 'dashboard:reports' as reports_url %}
+    {% if reports_url %}<p><a href="{{ reports_url }}">See all reports →</a></p>{% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

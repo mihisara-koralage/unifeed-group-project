@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Reported listings{% endblock %}
+{% block breadcrumb %}Dashboard / Reports{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="dash-page">
+  <header class="dash-head"><span class="eyebrow">ADMIN</span><h1>Reported listings</h1></header>
+  {% include 'dashboard/_nav.html' with tab='reports' %}
+
+  {% for r in reports %}
+    {% url 'dashboard:report_dismiss' r.id as dismiss_url %}
+    {% url 'dashboard:report_hide' r.id as hide_url %}
+    {% url 'marketplace:detail' r.listing.id as listing_url %}
+    <article class="dash-report">
+      <h2>{% if listing_url %}<a href="{{ listing_url }}">{{ r.listing.title }}</a>{% else %}{{ r.listing.title }}{% endif %}</h2>
+      <span class="dash-badge dash-badge--off">{{ r.get_reason_display }}</span>
+      {% if r.details %}<p>{{ r.details|linebreaksbr }}</p>{% endif %}
+      <p class="dash-meta">Reported by {{ r.reporter.email }} · {{ r.created_at|timesince }} ago</p>
+      <div class="dash-actions">
+        {% if r.listing.is_approved %}
+          {% if hide_url %}<form method="post" action="{{ hide_url }}" class="dash-inline" data-confirm="Hide this listing from the marketplace?">{% csrf_token %}<button class="dash-btn dash-btn--danger" type="submit">Hide listing</button></form>{% endif %}
+        {% else %}<span class="dash-meta">Listing already hidden</span>{% endif %}
+        {% if dismiss_url %}<form method="post" action="{{ dismiss_url }}" class="dash-inline">{% csrf_token %}<button class="dash-btn" type="submit">Dismiss report</button></form>{% endif %}
+      </div>
+    </article>
+  {% empty %}<p class="dash-empty">No open reports. Nice and quiet.</p>{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

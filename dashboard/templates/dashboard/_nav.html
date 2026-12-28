@@ -1,0 +1,8 @@
+{% url 'dashboard:overview' as overview_url %}
+{% url 'dashboard:users' as users_url %}
+{% url 'dashboard:reports' as reports_url %}
+<nav class="dash-tabs" aria-label="Dashboard sections">
+  {% if overview_url %}<a class="dash-tab {% if tab == 'overview' %}is-active{% endif %}" href="{{ overview_url }}">Overview</a>{% endif %}
+  {% if users_url %}<a class="dash-tab {% if tab == 'users' %}is-active{% endif %}" href="{{ users_url }}">Users</a>{% endif %}
+  {% if reports_url %}<a class="dash-tab {% if tab == 'reports' %}is-active{% endif %}" href="{{ reports_url }}">Reports</a>{% endif %}
+</nav>
