@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Manage users{% endblock %}
+{% block breadcrumb %}Dashboard / Users{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="dash-page">
+  <header class="dash-head"><span class="eyebrow">ADMIN</span><h1>Users</h1></header>
+  {% include 'dashboard/_nav.html' with tab='users' %}
+
+  <form method="get" class="dash-filter" role="search">
+    {% if active_role %}<input type="hidden" name="role" value="{{ active_role }}">{% endif %}
+    <input type="search" name="search" value="{{ search }}" placeholder="Search by email…">
+    <button class="dash-btn" type="submit">Search</button>
+  </form>
+  <nav class="dash-chips" aria-label="Filter by role">
+    <a class="dash-chip {% if not active_role %}is-active{% endif %}" href="?{% if search %}search={{ search|urlencode }}{% endif %}">All</a>
+    <a class="dash-chip {% if active_role == 'student' %}is-active{% endif %}" href="?role=student{% if search %}&search={{ search|urlencode }}{% endif %}">Students</a>
+    <a class="dash-chip {% if active_role == 'page' %}is-active{% endif %}" href="?role=page{% if search %}&search={{ search|urlencode }}{% endif %}">Page accounts</a>
+    <a class="dash-chip {% if active_role == 'admin' %}is-active{% endif %}" href="?role=admin{% if search %}&search={{ search|urlencode }}{% endif %}">Admins</a>
+  </nav>
+
+  {% if users %}
+  <div class="dash-table-wrap">
+    <table class="dash-table">
+      <thead><tr><th>Email</th><th>Role</th><th>Joined</th><th>Change role</th><th>Page account</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u.email }}</td>
+          <td>
+            <span class="dash-badge">{{ u.get_role_display }}</span>
+            {% if u.role == 'page' %}<span class="dash-badge {% if u.is_verified %}dash-badge--ok{% endif %}">{% if u.is_verified %}Verified{% else %}Unverified{% endif %}</span>{% endif %}
+          </td>
+          <td>{{ u.date_joined|date:"d M Y" }}</td>
+          <td>
+            {% if u.id != request.user.id %}
+              <form method="post" action="{% url 'dashboard:change_role' u.id %}" class="dash-inline" data-confirm="Change this user's role?">
+                {% csrf_token %}
+                <select name="role" class="dash-select" aria-label="Role for {{ u.email }}">
+                  <option value="student"{% if u.role == 'student' %} selected{% endif %}>Student</option>
+                  <option value="page"{% if u.role == 'page' %} selected{% endif %}>Page / Organisation</option>
+                  <option value="admin"{% if u.role == 'admin' %} selected{% endif %}>Admin</option>
+                </select>
+                <button class="dash-btn" type="submit">Save</button>
+              </form>
+            {% else %}<span class="dash-meta">This is you</span>{% endif %}
+          </td>
+          <td>
+            {% if u.role == 'page' %}
+              <form method="post" action="{% url 'dashboard:verify_page' u.id %}" class="dash-inline" data-confirm="Change verification for this account?">
+                {% csrf_token %}
+                <button class="dash-btn {% if not u.is_verified %}dash-btn--primary{% endif %}" type="submit">{% if u.is_verified %}Unverify{% else %}Verify{% endif %}</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="dash-empty">No users match your filters.</p>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

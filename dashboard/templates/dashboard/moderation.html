@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Moderation{% endblock %}
+{% block breadcrumb %}Dashboard / Moderation{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="dash-page">
+  <header class="dash-head"><span class="eyebrow">ADMIN</span><h1>Moderation queue</h1></header>
+  {% include 'dashboard/_nav.html' with tab='moderation' %}
+
+  <h2 class="dash-subhead">Reported marketplace listings</h2>
+  {% for r in open_reports %}
+    {% url 'marketplace:detail' r.listing.id as listing_url %}
+    <article class="dash-report">
+      <h3>{% if listing_url %}<a href="{{ listing_url }}">{{ r.listing.title }}</a>{% else %}{{ r.listing.title }}{% endif %}</h3>
+      <span class="dash-badge dash-badge--off">{{ r.get_reason_display }}</span>
+      {% if r.details %}<p>{{ r.details|linebreaksbr }}</p>{% endif %}
+      <p class="dash-meta">Reported by {{ r.reporter.email }} · {{ r.created_at|timesince }} ago</p>
+      <div class="dash-actions">
+        {% if r.listing.is_approved %}
+          <form method="post" action="{% url 'dashboard:remove_listing' r.listing.id %}" class="dash-inline" data-confirm="Remove this listing from the marketplace?">
+            {% csrf_token %}<button class="dash-btn dash-btn--danger" type="submit">Remove listing</button>
+          </form>
+        {% else %}<span class="dash-meta">Listing already removed</span>{% endif %}
+      </div>
+    </article>
+  {% empty %}<p class="dash-empty">No reports.</p>{% endfor %}
+
+  <h2 class="dash-subhead">Recent posts</h2>
+  <section class="dash-section">
+    {% for p in flagged_posts %}
+      <div class="dash-row">
+        <div>
+          <strong>{{ p.author.email }}</strong>
+          <p class="dash-meta">{{ p.content|truncatechars:140 }} · {{ p.created_at|timesince }} ago</p>
+        </div>
+        <form method="post" action="{% url 'dashboard:delete_post' p.id %}" class="dash-inline" data-confirm="Delete this post permanently?">
+          {% csrf_token %}<button class="dash-btn dash-btn--danger" type="submit">Delete</button>
+        </form>
+      </div>
+    {% empty %}<p class="dash-empty">No posts.</p>{% endfor %}
+  </section>
+
+  <h2 class="dash-subhead">Approved resources</h2>
+  <section class="dash-section">
+    {% for res in flagged_resources %}
+      <div class="dash-row">
+        <div>
+          <strong>{{ res.title }}</strong> <span class="dash-badge">{{ res.get_category_display }}</span>
+          <p class="dash-meta">Shared by {{ res.contributor.email }} · {{ res.created_at|timesince }} ago</p>
+        </div>
+        <form method="post" action="{% url 'dashboard:remove_resource' res.id %}" class="dash-inline" data-confirm="Remove this resource from the directory?">
+          {% csrf_token %}<button class="dash-btn dash-btn--danger" type="submit">Remove</button>
+        </form>
+      </div>
+    {% empty %}<p class="dash-empty">No resources.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}
