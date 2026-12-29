@@ -15,31 +15,43 @@
   </form>
   <nav class="dash-chips" aria-label="Filter by role">
     <a class="dash-chip {% if not active_role %}is-active{% endif %}" href="?{% if search %}search={{ search|urlencode }}{% endif %}">All</a>
-    {% for value, label in roles %}
-      <a class="dash-chip {% if active_role == value %}is-active{% endif %}" href="?role={{ value }}{% if search %}&search={{ search|urlencode }}{% endif %}">{{ label }}</a>
-    {% endfor %}
+    <a class="dash-chip {% if active_role == 'student' %}is-active{% endif %}" href="?role=student{% if search %}&search={{ search|urlencode }}{% endif %}">Students</a>
+    <a class="dash-chip {% if active_role == 'page' %}is-active{% endif %}" href="?role=page{% if search %}&search={{ search|urlencode }}{% endif %}">Page accounts</a>
+    <a class="dash-chip {% if active_role == 'admin' %}is-active{% endif %}" href="?role=admin{% if search %}&search={{ search|urlencode }}{% endif %}">Admins</a>
   </nav>
 
   {% if users %}
   <div class="dash-table-wrap">
     <table class="dash-table">
-      <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Email</th><th>Role</th><th>Joined</th><th>Change role</th><th>Page account</th></tr></thead>
       <tbody>
       {% for u in users %}
-        {% url 'dashboard:user_verify' u.id as verify_url %}
-        {% url 'dashboard:user_toggle' u.id as toggle_url %}
         <tr>
           <td>{{ u.email }}</td>
-          <td><span class="dash-badge">{{ u.get_role_display }}</span>
-              {% if u.role == 'page' %}<span class="dash-badge {% if u.is_verified %}dash-badge--ok{% endif %}">{% if u.is_verified %}Verified{% else %}Unverified{% endif %}</span>{% endif %}</td>
-          <td><span class="dash-badge {% if u.is_active %}dash-badge--ok{% else %}dash-badge--off{% endif %}">{% if u.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+          <td>
+            <span class="dash-badge">{{ u.get_role_display }}</span>
+            {% if u.role == 'page' %}<span class="dash-badge {% if u.is_verified %}dash-badge--ok{% endif %}">{% if u.is_verified %}Verified{% else %}Unverified{% endif %}</span>{% endif %}
+          </td>
           <td>{{ u.date_joined|date:"d M Y" }}</td>
-          <td class="dash-actions">
-            {% if u.role == 'page' and not u.is_verified and verify_url %}
-              <form method="post" action="{{ verify_url }}" class="dash-inline" data-confirm="Verify this account?">{% csrf_token %}<button class="dash-btn dash-btn--primary" type="submit">Verify</button></form>
-            {% endif %}
-            {% if u.id != request.user.id and toggle_url %}
-              <form method="post" action="{{ toggle_url }}" class="dash-inline" data-confirm="{% if u.is_active %}Deactivate{% else %}Activate{% endif %} this account?">{% csrf_token %}<button class="dash-btn dash-btn--danger" type="submit">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>
+          <td>
+            {% if u.id != request.user.id %}
+              <form method="post" action="{% url 'dashboard:change_role' u.id %}" class="dash-inline" data-confirm="Change this user's role?">
+                {% csrf_token %}
+                <select name="role" class="dash-select" aria-label="Role for {{ u.email }}">
+                  <option value="student"{% if u.role == 'student' %} selected{% endif %}>Student</option>
+                  <option value="page"{% if u.role == 'page' %} selected{% endif %}>Page / Organisation</option>
+                  <option value="admin"{% if u.role == 'admin' %} selected{% endif %}>Admin</option>
+                </select>
+                <button class="dash-btn" type="submit">Save</button>
+              </form>
+            {% else %}<span class="dash-meta">This is you</span>{% endif %}
+          </td>
+          <td>
+            {% if u.role == 'page' %}
+              <form method="post" action="{% url 'dashboard:verify_page' u.id %}" class="dash-inline" data-confirm="Change verification for this account?">
+                {% csrf_token %}
+                <button class="dash-btn {% if not u.is_verified %}dash-btn--primary{% endif %}" type="submit">{% if u.is_verified %}Unverify{% else %}Verify{% endif %}</button>
+              </form>
             {% endif %}
           </td>
         </tr>
@@ -48,14 +60,6 @@
     </table>
   </div>
   {% else %}<p class="dash-empty">No users match your filters.</p>{% endif %}
-
-  {% if page_obj.has_other_pages %}
-  <div class="dash-pager">
-    {% if page_obj.has_previous %}<a class="dash-btn" href="?page={{ page_obj.previous_page_number }}{% if active_role %}&role={{ active_role }}{% endif %}{% if search %}&search={{ search|urlencode }}{% endif %}">← Previous</a>{% endif %}
-    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}<a class="dash-btn" href="?page={{ page_obj.next_page_number }}{% if active_role %}&role={{ active_role }}{% endif %}{% if search %}&search={{ search|urlencode }}{% endif %}">Next →</a>{% endif %}
-  </div>
-  {% endif %}
 </div>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}
