@@ -31,3 +31,6 @@
 .dash-report{border:1px solid var(--d-border);border-radius:12px;padding:16px;background:#fff;margin-bottom:12px}
 .dash-meta{font-size:12px;color:var(--d-muted);margin:6px 0}
 .dash-pager{display:flex;justify-content:center;gap:12px;margin-top:16px}
+.dash-select{padding:5px 8px;border:1px solid var(--d-border);border-radius:8px;font:inherit;font-size:13px}
+.dash-subhead{margin:24px 0 8px;font-size:16px}
+.dash-link-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
